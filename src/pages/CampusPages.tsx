@@ -38,6 +38,7 @@ import {
   listPublishedCampusMaps,
   searchFacilities,
 } from "@/services/campus";
+import { useInstitutionName } from "@/services/useInstitutionName";
 import type { RouteEdge } from "@/types/database";
 
 const feedbackSchema = z.object({
@@ -56,6 +57,7 @@ type FavouriteRow = {
 
 export function CampusDashboardPage({ mode = "student" }: { mode?: "student" | "faculty" }) {
   const { campusId = "" } = useParams();
+  const institutionName = useInstitutionName(campusId);
   const campusQuery = useQuery({ queryKey: ["campus", campusId], queryFn: () => getCampus(campusId) });
   const facilitiesQuery = useQuery({
     queryKey: ["facility-count", campusId],
@@ -88,7 +90,7 @@ export function CampusDashboardPage({ mode = "student" }: { mode?: "student" | "
         description={`Find your next class, explore ${campusQuery.data.name}, or pick up where you left off.`}
       />
       <Card className="finder-panel">
-        <p className="eyebrow">WESTBRIDGE UNIVERSITY</p>
+        <p className="eyebrow">{institutionName.toUpperCase()}</p>
         <h2>Where are you headed?</h2>
         <CampusSearch campusId={campusId} mode={mode} />
       </Card>
@@ -706,6 +708,7 @@ export function BuildingDetailsPage({
 
 export function CampusMapPage() {
   const { campusId = "" } = useParams();
+  const institutionName = useInstitutionName(campusId);
   const { data, isLoading, error } = useQuery({
     queryKey: ["campus-map", campusId],
     queryFn: async () => {
@@ -733,7 +736,7 @@ export function CampusMapPage() {
     <>
       <PageTitle
         description="Find buildings, facilities, and walking routes across campus."
-        eyebrow="WESTBRIDGE UNIVERSITY"
+        eyebrow={institutionName.toUpperCase()}
         title="Explore campus"
       />
       <Card>

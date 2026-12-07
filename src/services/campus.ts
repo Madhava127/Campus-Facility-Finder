@@ -78,6 +78,18 @@ export async function getCampus(campusId: string) {
   return data;
 }
 
+export const DEFAULT_INSTITUTION_NAME = "REVA University";
+
+export async function getInstitution(institutionId: string) {
+  const { data, error } = await requireSupabase()
+    .from("institutions")
+    .select("id,name,slug,is_public,is_active")
+    .eq("id", institutionId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export async function listPublicInstitutions() {
   const { data, error } = await requireSupabase()
     .from("institutions")

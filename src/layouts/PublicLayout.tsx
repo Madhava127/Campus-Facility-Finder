@@ -3,6 +3,7 @@ import { useState, type PropsWithChildren } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui";
+import { useInstitutionName } from "@/services/useInstitutionName";
 import routeIcon from "@/assets/figma/brand-route.svg";
 
 const publicLinks = [
@@ -15,6 +16,7 @@ const publicLinks = [
 export function PublicLayout({ children }: PropsWithChildren) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useAuth();
+  const institutionName = useInstitutionName();
   const actionTarget = user ? "/app" : "/login";
   const actionLabel = user ? "Workspace" : "Login";
 
@@ -27,7 +29,7 @@ export function PublicLayout({ children }: PropsWithChildren) {
           </span>
           <span className="brand-copy">
             <strong>Campus Facility Finder</strong>
-            <small>WESTBRIDGE UNIVERSITY</small>
+            <small>{institutionName.toUpperCase()}</small>
           </span>
         </Link>
         <nav aria-label="Main navigation" className={menuOpen ? "public-nav open" : "public-nav"}>
@@ -58,7 +60,7 @@ export function PublicLayout({ children }: PropsWithChildren) {
       <footer className="public-footer">
         <div>
           <strong>Campus Facility Finder</strong>
-          <span>Westbridge University · Campus navigation</span>
+          <span>{institutionName} · Campus navigation</span>
         </div>
         <nav aria-label="Footer navigation">
           <Link to="/map">Explore campus</Link>

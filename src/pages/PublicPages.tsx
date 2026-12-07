@@ -10,6 +10,7 @@ import { Button, Card, EmptyState, ErrorState, FormField, LoadingState, PageTitl
 import { getErrorMessage } from "@/lib/errors";
 import { requireSupabase } from "@/lib/supabase";
 import { listPublicCampuses } from "@/services/campus";
+import { useInstitutionName } from "@/services/useInstitutionName";
 import { PublicLayout } from "@/layouts/PublicLayout";
 import arrowIcon from "@/assets/figma/icon-arrow.svg";
 import bookIcon from "@/assets/figma/icon-book.svg";
@@ -51,6 +52,7 @@ const signupSchema = z.object({
 export function HomePage() {
   const navigate = useNavigate();
   const [searchText, setSearchText] = useState("");
+  const institutionName = useInstitutionName();
   const { data: campuses, isLoading, error } = useQuery({
     queryKey: ["public-campuses"],
     queryFn: listPublicCampuses,
@@ -59,7 +61,7 @@ export function HomePage() {
     <PublicLayout>
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow hero-eyebrow"><img alt="" src={pinIcon} />WESTBRIDGE UNIVERSITY</span>
+          <span className="eyebrow hero-eyebrow"><img alt="" src={pinIcon} />{institutionName.toUpperCase()}</span>
           <h1>Find Anything.<br />Anywhere on Campus.</h1>
           <h2>Find your destination. Explore your campus.</h2>
           <p>Find classrooms, facilities, services, and accessible routes across your campus.</p>
@@ -136,7 +138,7 @@ export function HomePage() {
         </div>
         <div className="campus-feature-actions">
           <Button to="/map" icon={<img alt="" className="button-icon" src={mapIcon} />}>Open the campus map</Button>
-          <Button to="/about" variant="secondary">Learn about Westbridge</Button>
+          <Button to="/about" variant="secondary">About {institutionName}</Button>
         </div>
       </section>
     </PublicLayout>
@@ -173,10 +175,11 @@ function CategoryItem({ icon, label, to }: { icon: string; label: string; to?: s
 }
 
 export function AboutPage() {
+  const institutionName = useInstitutionName();
   return (
     <PublicLayout>
       <section className="page-section">
-        <PageTitle eyebrow="WESTBRIDGE UNIVERSITY" title="One campus. More ways to explore." description="Campus Facility Finder brings buildings, rooms, and walking routes together in one place." />
+        <PageTitle eyebrow={institutionName.toUpperCase()} title="One campus. More ways to explore." description="Campus Facility Finder brings buildings, rooms, and walking routes together in one place." />
         <div className="three-grid feature-grid">
           <Card><h2>For visitors</h2><p>Find public destinations and essential campus services.</p></Card>
           <Card><h2>For students and faculty</h2><p>Search facilities, view details, and plan routes around campus.</p></Card>
@@ -263,6 +266,7 @@ export function ContactPage() {
 export function LoginPage() {
   const { signIn } = useAuth();
   const navigate = useNavigate();
+  const institutionName = useInstitutionName();
   const [formError, setFormError] = useState("");
   const form = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema) });
   const onSubmit = form.handleSubmit(async ({ email, password }) => {
@@ -278,7 +282,7 @@ export function LoginPage() {
     <PublicLayout>
       <section className="auth-page">
         <div className="auth-intro">
-          <p className="eyebrow">WESTBRIDGE UNIVERSITY</p>
+          <p className="eyebrow">{institutionName.toUpperCase()}</p>
           <h1>Your campus, one step closer.</h1>
           <p>Sign in to save your favourite places, revisit routes, and pick up where you left off.</p>
           <Button to="/map" variant="secondary">Explore campus</Button>
@@ -417,6 +421,7 @@ export function ResetPasswordPage() {
 
 export function MapEntryPage() {
   const { data: campuses, isLoading, error } = useQuery({ queryKey: ["public-campuses"], queryFn: listPublicCampuses });
+  const institutionName = useInstitutionName();
   const [searchParams] = useSearchParams();
   const search = searchParams.get("q")?.trim() ?? "";
   const category = searchParams.get("category")?.trim() ?? "";
@@ -426,7 +431,7 @@ export function MapEntryPage() {
   return (
     <PublicLayout>
       <section className="page-section">
-        <PageTitle eyebrow="WESTBRIDGE UNIVERSITY" title="Explore campus" description={search ? `Choose a campus to search for “${search}”.` : category ? `Choose a campus to browse ${category.toLowerCase()} facilities.` : "Choose a campus to open its published map and location directory."} />
+        <PageTitle eyebrow={institutionName.toUpperCase()} title="Explore campus" description={search ? `Choose a campus to search for “${search}”.` : category ? `Choose a campus to browse ${category.toLowerCase()} facilities.` : "Choose a campus to open its published map and location directory."} />
         {isLoading && <LoadingState label="Loading campuses…" />}
         {error && <ErrorState error={error} />}
         {!isLoading && !error && !campuses?.length && <EmptyState title="No public campuses yet" description="Ask a campus administrator to publish campus information." />}

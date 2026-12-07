@@ -21,6 +21,7 @@ import { Link, NavLink, useParams } from "react-router-dom";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui";
 import { getCampus } from "@/services/campus";
+import { useInstitutionName } from "@/services/useInstitutionName";
 
 const studentItems = [
   { to: "", label: "Overview", icon: Grid2X2 },
@@ -55,6 +56,7 @@ export function WorkspaceLayout({
   const { campusId = "" } = useParams();
   const { user, memberships, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const institutionName = useInstitutionName(campusId);
 
   const hasInstitutionWide = memberships.some(
     (item) => item.status === "active" && item.campus_id === null,
@@ -95,7 +97,7 @@ export function WorkspaceLayout({
           </span>
           <span className="brand-copy">
             <strong>Campus Facility Finder</strong>
-            <small>WESTBRIDGE UNIVERSITY</small>
+            <small>{institutionName.toUpperCase()}</small>
           </span>
         </Link>
         <div className="sidebar-label">{workspaceName}</div>
@@ -157,7 +159,7 @@ export function WorkspaceLayout({
             {menuOpen ? <X size={18} /> : <Menu size={18} />}
           </Button>
           <div className="breadcrumbs">
-            <Link to="/">Westbridge University</Link>
+            <Link to="/">{institutionName}</Link>
             <span aria-hidden="true">›</span>
             <span>{activeTitle}</span>
           </div>
